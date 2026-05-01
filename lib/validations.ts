@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+export const registerSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  password: z.string().min(6),
+  skills: z.array(z.string()).default([]),
+  experienceLevel: z.enum(['Junior', 'Mid', 'Senior']).default('Junior'),
+  preferredLocation: z.string().default(''),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
+
+export const jobSchema = z.object({
+  title: z.string().min(2),
+  company: z.string().min(1),
+  description: z.string().min(10),
+  requiredSkills: z.array(z.string()).default([]),
+  location: z.string().min(1),
+  salary: z.object({
+    min: z.number(),
+    max: z.number(),
+    currency: z.string().default('USD'),
+  }),
+  experienceLevel: z.enum(['Junior', 'Mid', 'Senior', 'Any']).default('Any'),
+  isActive: z.boolean().default(true),
+});
+
+export const profileSchema = z.object({
+  name: z.string().min(2).optional(),
+  skills: z.array(z.string()).optional(),
+  experienceLevel: z.enum(['Junior', 'Mid', 'Senior']).optional(),
+  preferredLocation: z.string().optional(),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type JobInput = z.infer<typeof jobSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;
