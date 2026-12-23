@@ -17,6 +17,7 @@ export default function AdminPage() {
   const [editingJob, setEditingJob] = useState<IJobPlain | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const router = useRouter();
+  const [importing, setImporting] = useState(false);
   const toast = useToast();
 
   useEffect(() => {
@@ -67,6 +68,18 @@ export default function AdminPage() {
     }
   };
 
+  const handleImport = async () => {
+    setImporting(true);
+    try {
+      const res = await fetch('/api/scrape', { method: 'POST' });
+      const { message, error } = await res.json();
+      toast(error || message, error ? 'error' : 'success');
+      fetchJobs();
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this job?')) return;
     await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
@@ -81,7 +94,10 @@ export default function AdminPage() {
           <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 6 }}>Admin Panel</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{jobs.length} total jobs</p>
         </div>
-        <Button onClick={() => setShowForm(true)}>+ Create Job</Button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Button variant="secondary" onClick={handleImport} loading={importing}>Import from Remotive</Button>
+          <Button onClick={() => setShowForm(true)}>+ Create Job</Button>
+        </div>
       </div>
 
       {loading ? <p style={{ color: 'var(--text-muted)' }}>Loading…</p> : (

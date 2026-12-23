@@ -1,4 +1,5 @@
 export function formatSalary(min: number, max: number, currency = 'USD'): string {
+  if (max <= 0) return 'Salary not listed';
   const fmt = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(0)}k` : `${n}`;
   return `${currency} ${fmt(min)} – ${fmt(max)}`;
 }

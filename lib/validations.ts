@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const registerSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(8),
   skills: z.array(z.string()).default([]),
   experienceLevel: z.enum(['Junior', 'Mid', 'Senior']).default('Junior'),
   preferredLocation: z.string().default(''),
@@ -28,6 +28,18 @@ export const jobSchema = z.object({
   experienceLevel: z.enum(['Junior', 'Mid', 'Senior', 'Any']).default('Any'),
   isActive: z.boolean().default(true),
 });
+
+// Zod fills in defaults even on a partial schema, so a PATCH with only a title would reset the
+// skills and re-open the job. Updates use the same fields without their defaults.
+export const jobUpdateSchema = z
+  .object({
+    ...jobSchema.shape,
+    requiredSkills: z.array(z.string()),
+    salary: z.object({ min: z.number(), max: z.number(), currency: z.string().default('USD') }),
+    experienceLevel: z.enum(['Junior', 'Mid', 'Senior', 'Any']),
+    isActive: z.boolean(),
+  })
+  .partial();
 
 export const profileSchema = z.object({
   name: z.string().min(2).optional(),

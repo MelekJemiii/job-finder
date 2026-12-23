@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import { comparePassword, signToken } from '@/lib/auth';
 import { loginSchema } from '@/lib/validations';
+import { getClientIP, rateLimit } from '@/lib/rateLimit';
 import User from '@/models/User';
 
 export async function POST(req: NextRequest) {
+  const { allowed } = rateLimit(`login:${getClientIP(req)}`, 10, 60_000);
+  if (!allowed) {
+    return NextResponse.json({ data: null, error: 'Too many attempts. Please wait a minute.', message: 'Rate limited' }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);

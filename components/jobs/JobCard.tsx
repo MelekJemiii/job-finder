@@ -18,10 +18,8 @@ export default function JobCard({ job, matchScore, matchedSkills, isHighMatch, o
     <Card
       hover
       onClick={onClick}
-      style={{
-        boxShadow: isHighMatch ? '0 0 0 1px var(--accent), 0 0 20px rgba(61,139,255,0.15)' : undefined,
-        borderColor: isHighMatch ? 'var(--accent)' : undefined,
-      }}
+      // `border` and not `borderColor: undefined`, which would erase the card's own border colour
+      style={isHighMatch ? { boxShadow: '0 0 0 1px var(--accent), 0 0 20px rgba(61,139,255,0.15)', border: '1px solid var(--accent)' } : undefined}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>

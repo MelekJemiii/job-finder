@@ -2,14 +2,20 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import { hashPassword, signToken } from '@/lib/auth';
 import { registerSchema } from '@/lib/validations';
+import { getClientIP, rateLimit } from '@/lib/rateLimit';
 import User from '@/models/User';
 
 export async function POST(req: NextRequest) {
+  const { allowed } = rateLimit(`register:${getClientIP(req)}`, 5, 60_000);
+  if (!allowed) {
+    return NextResponse.json({ data: null, error: 'Too many attempts. Please wait a minute.', message: 'Rate limited' }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ data: null, error: parsed.error.message, message: 'Validation failed' }, { status: 400 });
+      return NextResponse.json({ data: null, error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('. '), message: 'Validation failed' }, { status: 400 });
     }
 
     await connectDB();

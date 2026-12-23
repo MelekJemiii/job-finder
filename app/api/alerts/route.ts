@@ -3,8 +3,9 @@ import { getAuthUser } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
 import { matchJobs } from '@/lib/matcher';
 import { sendJobAlertEmail } from '@/lib/mailer';
-import { rateLimit } from '@/lib/rateLimit';
+import { rateLimit, releaseRateLimit } from '@/lib/rateLimit';
 import { toPlainJobs, toPublicUser } from '@/lib/typeHelpers';
+import { EMAIL_RATE_LIMIT_MS } from '@/utils/constants';
 import User from '@/models/User';
 import Job from '@/models/Job';
 
@@ -13,7 +14,8 @@ export async function POST() {
     const payload = await getAuthUser();
     if (!payload) return NextResponse.json({ data: null, error: 'Unauthorized', message: 'Unauthorized' }, { status: 401 });
 
-    const { allowed } = rateLimit(`alert:${payload.userId}`, 1, 24 * 60 * 60 * 1000);
+    const limitKey = `alert:${payload.userId}`;
+    const { allowed } = rateLimit(limitKey, 1, EMAIL_RATE_LIMIT_MS);
     if (!allowed) return NextResponse.json({ data: null, error: 'Rate limited', message: 'Max 1 alert email per 24h' }, { status: 429 });
 
     await connectDB();
@@ -27,10 +29,16 @@ export async function POST() {
     const highMatches = results.filter((r) => r.isHighMatch);
 
     if (highMatches.length === 0) {
+      releaseRateLimit(limitKey);
       return NextResponse.json({ data: null, error: null, message: 'No high matches found' });
     }
 
-    await sendJobAlertEmail(user.email, user.name, highMatches);
+    try {
+      await sendJobAlertEmail(user.email, user.name, highMatches);
+    } catch (err) {
+      releaseRateLimit(limitKey); // nothing was sent, so today's e-mail is still available
+      throw err;
+    }
     return NextResponse.json({ data: { sent: highMatches.length }, error: null, message: `Alert sent with ${highMatches.length} matches` });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Server error';

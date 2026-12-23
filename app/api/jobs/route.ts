@@ -4,15 +4,20 @@ import { connectDB } from '@/lib/mongodb';
 import { jobSchema } from '@/lib/validations';
 import Job from '@/models/Job';
 
+/** Search text is matched literally, so "C++" works and nobody can send a slow pattern. */
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export async function GET(req: NextRequest) {
   try {
     await connectDB();
     const { searchParams } = new URL(req.url);
-    const search = searchParams.get('search') || '';
-    const location = searchParams.get('location') || '';
+    const search = escapeRegex(searchParams.get('search') || '');
+    const location = escapeRegex(searchParams.get('location') || '');
     const experienceLevel = searchParams.get('experienceLevel') || '';
 
-    const filter: Record<string, unknown> = { isActive: true };
+    // `?all=true` also lists closed jobs, for the admin page only.
+    const all = searchParams.get('all') === 'true' && (await getAuthUser())?.role === 'admin';
+    const filter: Record<string, unknown> = all ? {} : { isActive: true };
     if (search) filter.$or = [
       { title: { $regex: search, $options: 'i' } },
       { company: { $regex: search, $options: 'i' } },

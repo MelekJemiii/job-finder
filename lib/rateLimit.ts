@@ -26,6 +26,12 @@ export function rateLimit(
   return { allowed: true, remaining: limit - entry.count };
 }
 
+/** Give an attempt back, e.g. when the e-mail it paid for was not sent. */
+export function releaseRateLimit(key: string): void {
+  const entry = store.get(key);
+  if (entry) entry.count -= 1;
+}
+
 export function getClientIP(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();

@@ -9,6 +9,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const { id } = await params;
     const payload = await getAuthUser();
     if (!payload) return NextResponse.json({ data: null, error: 'Unauthorized', message: 'Unauthorized' }, { status: 401 });
+    if (payload.userId !== id && payload.role !== 'admin') {
+      return NextResponse.json({ data: null, error: 'Forbidden', message: 'Forbidden' }, { status: 403 });
+    }
     await connectDB();
     const user = await User.findById(id).select('-password');
     if (!user) return NextResponse.json({ data: null, error: 'Not found', message: 'Not found' }, { status: 404 });
@@ -31,7 +34,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const parsed = profileSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ data: null, error: parsed.error.message, message: 'Validation failed' }, { status: 400 });
     await connectDB();
-    const user = await User.findByIdAndUpdate(id, parsed.data, { new: true }).select('-password');
+    const user = await User.findByIdAndUpdate(id, parsed.data, { returnDocument: 'after' }).select('-password');
     if (!user) return NextResponse.json({ data: null, error: 'Not found', message: 'Not found' }, { status: 404 });
     return NextResponse.json({ data: user, error: null, message: 'Updated' });
   } catch (err) {

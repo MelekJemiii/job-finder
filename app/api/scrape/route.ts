@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
+import { getAuthUser } from '@/lib/auth';
 import Job from '@/models/Job';
 
 interface RemotiveJob {
@@ -18,8 +19,13 @@ function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim();
 }
 
-export async function GET() {
+export async function POST() {
   try {
+    const payload = await getAuthUser();
+    if (payload?.role !== 'admin') {
+      return NextResponse.json({ data: null, error: 'Forbidden', message: 'Forbidden' }, { status: 403 });
+    }
+
     const res = await fetch('https://remotive.com/api/remote-jobs');
     if (!res.ok) throw new Error('Failed to fetch from Remotive');
     const data: RemotiveResponse = await res.json();
@@ -34,14 +40,14 @@ export async function GET() {
         description: stripHtml(item.description).slice(0, 2000),
         requiredSkills: item.tags || [],
         location: item.candidate_required_location || 'Remote',
-        salary: { min: 50000, max: 120000, currency: 'USD' },
+        salary: { min: 0, max: 0, currency: 'USD' }, // shown as "Salary not listed"
         experienceLevel: 'Any' as const,
         isActive: true,
       };
       await Job.findOneAndUpdate(
         { title: item.title, company: item.company_name },
         jobData,
-        { upsert: true, new: true }
+        { upsert: true }
       );
       upserted++;
     }
