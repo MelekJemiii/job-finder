@@ -1,11 +1,37 @@
-import { NextRequest } from 'next/server';
-import { handle, readBody, requireUser } from '@/lib/http';
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { comparePassword } from '@/lib/auth';
+import { handle, HttpError, readBody, requireUser } from '@/lib/http';
+import { locate } from '@/lib/places';
+import { rateLimit } from '@/lib/rateLimit';
 import { profileSchema } from '@/lib/validations';
+import Application from '@/models/Application';
 import User from '@/models/User';
 
 export const PATCH = (req: NextRequest) =>
   handle(async () => {
     const { userId } = await requireUser();
-    await User.updateOne({ _id: userId }, { $set: await readBody(req, profileSchema) });
-    return {};
+    const data = await readBody(req, profileSchema);
+    const user = await User.findById(userId);
+    if (!user) throw new HttpError(401, 'Sign in first.');
+    const home = data.preferredLocation;
+    if (home !== undefined && (home !== user.preferredLocation || (home && !user.point))) user.set('point', await locate(home));
+    user.set(data);
+    await user.save();
+    return { found: Boolean(user.point) };
+  });
+
+/** Deletes the account with its passes and letters. Ads posted by an admin stay on the board. */
+export const DELETE = (req: NextRequest) =>
+  handle(async () => {
+    const { userId } = await requireUser();
+    if (!rateLimit(`delete:${userId}`, 5, 15 * 60_000).allowed) throw new HttpError(429, 'Too many attempts. Wait 15 minutes.');
+    const { password } = await readBody(req, z.object({ password: z.string().min(1, 'Enter your password') }));
+    const user = await User.findById(userId);
+    if (!user || !(await comparePassword(password, user.password))) throw new HttpError(403, 'This password is not correct.');
+    await Application.deleteMany({ userId });
+    await user.deleteOne();
+    const res = NextResponse.json({});
+    res.cookies.delete('auth_token');
+    return res;
   });

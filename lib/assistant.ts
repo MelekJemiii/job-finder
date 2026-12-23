@@ -15,7 +15,10 @@ export function hideInvented(text: string, source: string): string {
   return text.replace(NUMBER, (n) => (known.has(n) ? n : '[number]')).trim();
 }
 
-const context = (person: Profile, job: Job) => `<resume>
+/** What the assistant reads of an ad, from the board or from another site. */
+export type AdText = Pick<Job, 'title' | 'company' | 'location' | 'requiredSkills' | 'description'>;
+
+const context = (person: Profile, job: AdText) => `<resume>
 Name: ${person.name}
 Skills: ${person.skills.join(', ')}
 ${person.resume.slice(0, 8000)}
@@ -27,7 +30,7 @@ ${job.description.slice(0, 5000)}
 </job>
 `;
 
-export async function writeLetter(person: Profile, job: Job): Promise<string | null> {
+export async function writeLetter(person: Profile, job: AdText): Promise<string | null> {
   const text = context(person, job);
   const answer = await askJson(
     z.object({ letter: z.string() }),
@@ -37,13 +40,14 @@ Write a cover letter of 150 to 220 words for this job, in the language of the jo
 If the job asks for something that the resume does not show, do not claim it. No clichés, no flattery. Start with "Hello," and end with the person's name.`,
     900
   );
-  return answer && hideInvented(answer.letter, text);
+  // Small models like to add a name to fill in after "Hello".
+  return answer && hideInvented(answer.letter, text).replace(/^(\p{L}+)[^\n]{0,40}\[[^\]\n]*\][^\n]*/u, '$1,');
 }
 
 const Question = z.object({ question: z.string(), tip: z.string() });
 export type InterviewQuestion = z.infer<typeof Question>;
 
-export async function writeQuestions(person: Profile, job: Job): Promise<InterviewQuestion[] | null> {
+export async function writeQuestions(person: Profile, job: AdText): Promise<InterviewQuestion[] | null> {
   const answer = await askJson(
     z.object({ technical: Question, experience: Question, gap: Question, situation: Question, motivation: Question }),
     COACH,
@@ -53,6 +57,29 @@ For each, add a tip: one sentence saying which fact of the resume to use in the 
     1200
   );
   return answer && Object.values(answer);
+}
+
+export interface Feedback {
+  ok: boolean;
+  keep: string;
+  improve: string;
+}
+
+/** What works in an answer, the one thing to change, and whether it is ready. */
+export async function judgeAnswer(person: Profile, job: AdText, question: string, answer: string): Promise<Feedback | null> {
+  const text = context(person, job);
+  const result = await askJson(
+    z.object({ keep: z.string(), improve: z.string(), ready: z.boolean() }),
+    COACH,
+    `${text}
+Interview question: ${question}
+My answer, spoken: ${answer}
+
+Speak to me directly. "keep": one sentence on what works in this answer. "improve": the single most useful change, in one or two sentences. Do not suggest a fact that is not in my resume or my answer. "ready": true when the answer is good enough for a real interview.`,
+    400
+  );
+  const source = `${text}\n${question}\n${answer}`;
+  return result && { ok: result.ready, keep: hideInvented(result.keep, source), improve: hideInvented(result.improve, source) };
 }
 
 export interface ReadResume {

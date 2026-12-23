@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { isValidObjectId } from 'mongoose';
 import { handle, HttpError, readBody, requireUser } from '@/lib/http';
+import { locate } from '@/lib/places';
 import { applicationUpdateSchema } from '@/lib/validations';
 import Application from '@/models/Application';
 
@@ -17,8 +18,13 @@ async function mine({ params }: Context) {
 export const PATCH = (req: NextRequest, context: Context) =>
   handle(async () => {
     const filter = await mine(context);
-    const { matchedCount } = await Application.updateOne(filter, { $set: await readBody(req, applicationUpdateSchema) });
-    if (!matchedCount) throw new HttpError(404, 'This card no longer exists.');
+    const data = await readBody(req, applicationUpdateSchema);
+    const card = await Application.findOne(filter);
+    if (!card) throw new HttpError(404, 'This card no longer exists.');
+    if (data.stage === 'applied' && card.stage !== 'applied') card.set('appliedAt', new Date().toISOString());
+    if (data.location !== undefined && data.location !== card.location) card.set('point', await locate(data.location));
+    card.set(data);
+    await card.save();
     return {};
   });
 

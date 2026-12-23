@@ -15,7 +15,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setError('');
     try {
       await api(`auth/${mode}`, 'POST', values);
-      window.location.href = isNew ? '/profile' : '/jobs'; // a full load, so that nothing cached from before stays
+      window.location.href = isNew ? '/passport' : '/jobs'; // a full load, so that nothing cached from before stays
     } catch (err) {
       setError(messageOf(err));
       setBusy(false);
@@ -24,10 +24,10 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <>
-      <header className="masthead"><div className="wrap"><Link href="/" className="logo">Job Finder</Link></div></header>
+      <header className="wrap top"><Link href="/" className="logo">Job Finder</Link></header>
       <main className="wrap">
-        <form className="sign stack" onSubmit={submit}>
-          <h1>{isNew ? 'Create your account' : 'Sign in'}</h1>
+        <form className="sign paper stack" onSubmit={submit}>
+          <h1>{isNew ? 'Check in' : 'Sign in'}</h1>
           {isNew && <label className="field">Name<input className="input" name="name" autoComplete="name" required minLength={2} /></label>}
           <label className="field">E-mail<input className="input" name="email" type="email" autoComplete="email" required /></label>
           <label className="field">Password<input className="input" name="password" type="password" autoComplete={isNew ? 'new-password' : 'current-password'} required minLength={isNew ? 8 : 1} /></label>

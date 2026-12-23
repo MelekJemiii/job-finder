@@ -15,7 +15,11 @@
       "currency": "EUR"
     },
     "description": "You build the screens that port agents use to plan arrivals. You work with one designer and two back-end developers, and you decide how the interface is built.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 45.7485,
+      "lng": 4.8467
+    }
   },
   {
     "title": "Full-stack developer",
@@ -34,7 +38,8 @@
       "currency": "EUR"
     },
     "description": "You own features from the database to the screen for a tool that small shops use to manage stock. You talk to the shops yourself every month.",
-    "url": ""
+    "url": "",
+    "point": null
   },
   {
     "title": "Data analyst",
@@ -52,7 +57,11 @@
       "currency": "EUR"
     },
     "description": "You answer questions from the buying team about sales and stock, and you keep the weekly dashboard correct. A senior analyst reviews your work.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 36.8065,
+      "lng": 10.1815
+    }
   },
   {
     "title": "Machine learning engineer",
@@ -71,7 +80,11 @@
       "currency": "EUR"
     },
     "description": "You train and deploy models that find faults in sensor data. You are responsible for how they behave once they are in use.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 48.8686,
+      "lng": 2.3425
+    }
   },
   {
     "title": "Junior web developer",
@@ -90,7 +103,8 @@
       "currency": "EUR"
     },
     "description": "You make websites for museums and theatres with a team of five. You learn from code reviews and start with small, complete projects.",
-    "url": ""
+    "url": "",
+    "point": null
   },
   {
     "title": "Back-end developer",
@@ -109,7 +123,11 @@
       "currency": "EUR"
     },
     "description": "You work on the service that gives train times to station screens. It has to answer fast and never lie.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 52.52,
+      "lng": 13.405
+    }
   },
   {
     "title": "Data engineer",
@@ -128,7 +146,8 @@
       "currency": "EUR"
     },
     "description": "You move energy readings from two million meters into tables that analysts can trust, and you find out why when a number looks wrong.",
-    "url": ""
+    "url": "",
+    "point": null
   },
   {
     "title": "Mobile developer",
@@ -146,7 +165,11 @@
       "currency": "EUR"
     },
     "description": "You develop the app that patients use to book and prepare a visit. Accessibility is part of the job, not an extra.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 43.2965,
+      "lng": 5.3698
+    }
   },
   {
     "title": "DevOps engineer",
@@ -165,7 +188,8 @@
       "currency": "EUR"
     },
     "description": "You keep forty services running, and you make releases boring. You share an on-call week with three colleagues.",
-    "url": ""
+    "url": "",
+    "point": null
   },
   {
     "title": "AI application developer",
@@ -184,7 +208,11 @@
       "currency": "EUR"
     },
     "description": "You build tools that help editors search and check long texts with language models, and you measure whether the answers are right.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 48.8566,
+      "lng": 2.37
+    }
   },
   {
     "title": "Product designer",
@@ -201,7 +229,11 @@
       "currency": "EUR"
     },
     "description": "You design ticket buying for ferries on phones, test it on the quay with real passengers and hand over screens that developers can build.",
-    "url": ""
+    "url": "",
+    "point": {
+      "lat": 47.2184,
+      "lng": -1.5536
+    }
   },
   {
     "title": "QA engineer",
@@ -219,6 +251,7 @@
       "currency": "EUR"
     },
     "description": "You decide what must be tested before each release and write the automated tests for it.",
-    "url": ""
+    "url": "",
+    "point": null
   }
 ]

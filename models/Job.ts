@@ -16,6 +16,7 @@ const JobSchema = new Schema(
     experienceLevel: { type: String, enum: ['Junior', 'Mid', 'Senior', 'Any'], default: 'Any' },
     isActive: { type: Boolean, default: true },
     url: { type: String, default: '' },
+    point: { type: { _id: false, lat: Number, lng: Number }, default: null },
     postedBy: { type: Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true }

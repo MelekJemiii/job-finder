@@ -41,7 +41,7 @@ export default function AdminPanel({ jobs }: { jobs: Job[] }) {
       </div>
       {status && <p role="status">{status}</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <div style={{ overflowX: 'auto', borderTop: '3px solid var(--ink)' }}>
+      <div style={{ overflowX: 'auto', borderTop: '3px solid var(--blue)' }}>
         <table className="table">
           <thead><tr><th>Job</th><th className="hide-small">Place</th><th className="hide-small">Salary</th><th>Status</th><th /></tr></thead>
           <tbody>
@@ -55,7 +55,7 @@ export default function AdminPanel({ jobs }: { jobs: Job[] }) {
                   <div className="row">
                     <button className="btn btn-small" onClick={() => open(job)} aria-label={`Edit ${job.title}`}>Edit</button>
                     <button
-                      className="btn btn-small btn-danger"
+                      className="btn btn-small"
                       onBlur={() => setAsking('')}
                       onClick={() => (asking === job._id ? run('Deleting…', async () => (await api(`jobs/${job._id}`, 'DELETE'), 'Ad deleted.')) : setAsking(job._id))}
                     >

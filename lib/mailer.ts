@@ -19,10 +19,10 @@ export async function sendTopMatches(to: string, name: string, matches: Match[])
   const ads = matches
     .map(
       ({ job, score, have }) => `
-      <div style="border-top:1px solid #1a1a1a;padding:14px 0">
+      <div style="border-top:1px solid #0e2f52;padding:14px 0">
         <h2 style="margin:0;font-size:18px">${escapeHtml(job.title)}</h2>
         <p style="margin:2px 0">${escapeHtml(job.company)}, ${escapeHtml(job.location)}. ${escapeHtml(formatSalary(job.salary))}</p>
-        <p style="margin:2px 0;color:#2343c8"><strong>${score}% fit</strong>: ${escapeHtml(have.join(', '))}</p>
+        <p style="margin:2px 0;color:#0e2f52"><strong>${score}% fit</strong>: ${escapeHtml(have.join(', '))}</p>
       </div>`
     )
     .join('');
@@ -30,10 +30,10 @@ export async function sendTopMatches(to: string, name: string, matches: Match[])
   await transporter.sendMail({
     from: process.env.EMAIL_FROM,
     to,
-    subject: matches.length === 1 ? 'A job that fits you' : `${matches.length} jobs that fit you`,
+    subject: `${matches.length === 1 ? 'A' : matches.length} new ${matches.length === 1 ? 'job that fits' : 'jobs that fit'} you`,
     html: `
-      <div style="max-width:560px;font-family:Arial,sans-serif;color:#1a1a1a">
-        <h1 style="background:#ffd51e;padding:14px;font-size:22px">Job Finder</h1>
+      <div style="max-width:560px;font-family:Arial,sans-serif;color:#0e2f52">
+        <h1 style="background:#0e2f52;color:#ffd23e;padding:16px;font-size:22px">Job Finder</h1>
         <p>Hello ${escapeHtml(name)}, these jobs fit your profile at ${TOP_MATCH}% or more.</p>
         ${ads}
       </div>`,

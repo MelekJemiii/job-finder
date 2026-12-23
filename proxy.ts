@@ -8,4 +8,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.redirect(new URL('/login', req.url));
 }
 
-export const config = { matcher: ['/jobs/:path*', '/tracker/:path*', '/profile/:path*', '/admin/:path*'] };
+export const config = { matcher: ['/jobs/:path*', '/trips/:path*', '/passport/:path*', '/check/:path*', '/admin/:path*'] };

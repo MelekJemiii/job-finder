@@ -12,6 +12,14 @@ const ApplicationSchema = new Schema(
     stage: { type: String, enum: STAGES, default: 'saved' },
     note: { type: String, default: '' },
     letter: { type: String, default: '' },
+    description: { type: String, default: '' },
+    requiredSkills: { type: [String], default: [] },
+    location: { type: String, default: '' },
+    point: { type: { _id: false, lat: Number, lng: Number }, default: null },
+    interviewAt: { type: String, default: '' },
+    answerBy: { type: String, default: '' },
+    appliedAt: { type: Date, default: null },
+    passed: { type: [String], default: [] },
   },
   { timestamps: true }
 );
