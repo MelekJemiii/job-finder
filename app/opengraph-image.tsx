@@ -12,7 +12,7 @@ export default function Image() {
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#0e2f52', color: '#fff', padding: '56px 64px 0' }}>
         <div style={{ fontSize: 34, fontWeight: 700 }}>Job Finder</div>
-        <div style={{ fontSize: 104, letterSpacing: -5, lineHeight: 1, marginTop: 22, fontWeight: 700 }}>Where do you work next?</div>
+        <div style={{ fontSize: 92, letterSpacing: -4, lineHeight: 1, marginTop: 22, fontWeight: 700 }}>Where do you work next?</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: '#08203a', borderRadius: 24, padding: 20, marginTop: 44 }}>
           {JOBS.map(([score, title, status]) => (
             <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 28, background: '#0e2f52', borderRadius: 10, padding: '12px 20px', fontSize: 38 }}>
