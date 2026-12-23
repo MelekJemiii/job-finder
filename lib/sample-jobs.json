@@ -1,0 +1,224 @@
+[
+  {
+    "title": "Front-end developer",
+    "company": "Harbour Software",
+    "location": "Lyon",
+    "requiredSkills": [
+      "React",
+      "TypeScript",
+      "CSS"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 42000,
+      "max": 50000,
+      "currency": "EUR"
+    },
+    "description": "You build the screens that port agents use to plan arrivals. You work with one designer and two back-end developers, and you decide how the interface is built.",
+    "url": ""
+  },
+  {
+    "title": "Full-stack developer",
+    "company": "Tide Labs",
+    "location": "Remote, Europe",
+    "requiredSkills": [
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 45000,
+      "max": 58000,
+      "currency": "EUR"
+    },
+    "description": "You own features from the database to the screen for a tool that small shops use to manage stock. You talk to the shops yourself every month.",
+    "url": ""
+  },
+  {
+    "title": "Data analyst",
+    "company": "Olive Market",
+    "location": "Tunis",
+    "requiredSkills": [
+      "SQL",
+      "Python",
+      "Power BI"
+    ],
+    "experienceLevel": "Junior",
+    "salary": {
+      "min": 28000,
+      "max": 36000,
+      "currency": "EUR"
+    },
+    "description": "You answer questions from the buying team about sales and stock, and you keep the weekly dashboard correct. A senior analyst reviews your work.",
+    "url": ""
+  },
+  {
+    "title": "Machine learning engineer",
+    "company": "Northwind Sensors",
+    "location": "Paris",
+    "requiredSkills": [
+      "Python",
+      "PyTorch",
+      "Docker",
+      "AWS"
+    ],
+    "experienceLevel": "Senior",
+    "salary": {
+      "min": 62000,
+      "max": 75000,
+      "currency": "EUR"
+    },
+    "description": "You train and deploy models that find faults in sensor data. You are responsible for how they behave once they are in use.",
+    "url": ""
+  },
+  {
+    "title": "Junior web developer",
+    "company": "Paper Kite Studio",
+    "location": "Remote",
+    "requiredSkills": [
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Git"
+    ],
+    "experienceLevel": "Junior",
+    "salary": {
+      "min": 26000,
+      "max": 32000,
+      "currency": "EUR"
+    },
+    "description": "You make websites for museums and theatres with a team of five. You learn from code reviews and start with small, complete projects.",
+    "url": ""
+  },
+  {
+    "title": "Back-end developer",
+    "company": "Clockwork Rail",
+    "location": "Berlin",
+    "requiredSkills": [
+      "Java",
+      "Spring Boot",
+      "PostgreSQL",
+      "Kubernetes"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 58000,
+      "max": 70000,
+      "currency": "EUR"
+    },
+    "description": "You work on the service that gives train times to station screens. It has to answer fast and never lie.",
+    "url": ""
+  },
+  {
+    "title": "Data engineer",
+    "company": "Green Meter",
+    "location": "Remote, Europe",
+    "requiredSkills": [
+      "Python",
+      "SQL",
+      "Airflow",
+      "Spark"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 50000,
+      "max": 64000,
+      "currency": "EUR"
+    },
+    "description": "You move energy readings from two million meters into tables that analysts can trust, and you find out why when a number looks wrong.",
+    "url": ""
+  },
+  {
+    "title": "Mobile developer",
+    "company": "Pocket Clinic",
+    "location": "Marseille",
+    "requiredSkills": [
+      "React Native",
+      "TypeScript",
+      "Firebase"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 44000,
+      "max": 54000,
+      "currency": "EUR"
+    },
+    "description": "You develop the app that patients use to book and prepare a visit. Accessibility is part of the job, not an extra.",
+    "url": ""
+  },
+  {
+    "title": "DevOps engineer",
+    "company": "Lantern Cloud",
+    "location": "Remote",
+    "requiredSkills": [
+      "Kubernetes",
+      "Terraform",
+      "AWS",
+      "CI/CD"
+    ],
+    "experienceLevel": "Senior",
+    "salary": {
+      "min": 65000,
+      "max": 82000,
+      "currency": "EUR"
+    },
+    "description": "You keep forty services running, and you make releases boring. You share an on-call week with three colleagues.",
+    "url": ""
+  },
+  {
+    "title": "AI application developer",
+    "company": "Quill and Co",
+    "location": "Paris",
+    "requiredSkills": [
+      "Python",
+      "LLMs",
+      "RAG",
+      "FastAPI"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 52000,
+      "max": 66000,
+      "currency": "EUR"
+    },
+    "description": "You build tools that help editors search and check long texts with language models, and you measure whether the answers are right.",
+    "url": ""
+  },
+  {
+    "title": "Product designer",
+    "company": "Bright Ferry",
+    "location": "Nantes",
+    "requiredSkills": [
+      "Figma",
+      "CSS"
+    ],
+    "experienceLevel": "Mid",
+    "salary": {
+      "min": 40000,
+      "max": 48000,
+      "currency": "EUR"
+    },
+    "description": "You design ticket buying for ferries on phones, test it on the quay with real passengers and hand over screens that developers can build.",
+    "url": ""
+  },
+  {
+    "title": "QA engineer",
+    "company": "Clockwork Rail",
+    "location": "Remote, Germany",
+    "requiredSkills": [
+      "TypeScript",
+      "CI/CD",
+      "Jira"
+    ],
+    "experienceLevel": "Any",
+    "salary": {
+      "min": 46000,
+      "max": 56000,
+      "currency": "EUR"
+    },
+    "description": "You decide what must be tested before each release and write the automated tests for it.",
+    "url": ""
+  }
+]

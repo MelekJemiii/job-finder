@@ -1,43 +1,7 @@
-import mongoose, { Schema, Document, Model } from 'mongoose';
+import mongoose, { Schema, type Model } from 'mongoose';
+import type { Profile } from '@/types';
 
-export interface IUser extends Document {
-  _id: mongoose.Types.ObjectId;
-  email: string;
-  password: string;
-  name: string;
-  skills: string[];
-  experienceLevel: 'Junior' | 'Mid' | 'Senior';
-  preferredLocation: string;
-  role: 'user' | 'admin';
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface IUserPlain {
-  _id: string;
-  email: string;
-  password: string;
-  name: string;
-  skills: string[];
-  experienceLevel: 'Junior' | 'Mid' | 'Senior';
-  preferredLocation: string;
-  role: 'user' | 'admin';
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface IUserPublic {
-  _id: string;
-  email: string;
-  name: string;
-  skills: string[];
-  experienceLevel: 'Junior' | 'Mid' | 'Senior';
-  preferredLocation: string;
-  role: 'user' | 'admin';
-  createdAt: Date;
-}
-
-const UserSchema = new Schema<IUser>(
+const UserSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
@@ -45,10 +9,12 @@ const UserSchema = new Schema<IUser>(
     skills: { type: [String], default: [] },
     experienceLevel: { type: String, enum: ['Junior', 'Mid', 'Senior'], default: 'Junior' },
     preferredLocation: { type: String, default: '' },
+    resume: { type: String, default: '' },
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
   },
   { timestamps: true }
 );
 
-const User: Model<IUser> = mongoose.models.User || mongoose.model<IUser>('User', UserSchema);
+type UserData = Profile & { password: string };
+const User = (mongoose.models.User as Model<UserData>) || mongoose.model<UserData>('User', UserSchema as never);
 export default User;

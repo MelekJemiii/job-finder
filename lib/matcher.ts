@@ -1,39 +1,31 @@
-import { IJobPlain, IJobWithScore } from '@/types/job';
-import { IUserPublic } from '@/types/user';
-import { MATCH_THRESHOLD } from '@/utils/constants';
+import type { Job, Match, Profile } from '@/types';
+import { LEVELS } from '@/types';
+import { findSkills } from './skills';
 
-/** What each part is worth. They add up to 100, so MATCH_THRESHOLD can be reached. */
-export const WEIGHTS = { skills: 70, experience: 15, location: 15 } as const;
+/** What each part is worth. They add up to 100. */
+export const WEIGHTS = { skills: 70, level: 15, place: 15 } as const;
+export const TOP_MATCH = 70;
 
-const LEVELS = ['Junior', 'Mid', 'Senior'];
+/** One key per skill, whatever the spelling: "react.js", "ReactJS" and "React" are the same. */
+const key = (skill: string) => (findSkills(skill)[0] ?? skill).trim().toLowerCase();
 
-const normalize = (value: string) => value.trim().toLowerCase();
+const isRemote = (place: string) => /\b(remote|worldwide|anywhere)\b/i.test(place);
 
-function experienceCompatible(userLevel: string, jobLevel: string): boolean {
-  return jobLevel === 'Any' || LEVELS.indexOf(userLevel) >= LEVELS.indexOf(jobLevel);
+export type Wishes = Pick<Profile, 'skills' | 'experienceLevel' | 'preferredLocation'>;
+
+export function matchJob(person: Wishes, job: Job): Match {
+  const mine = new Set(person.skills.map(key));
+  const wanted = [...new Map(job.requiredSkills.map((s) => [key(s), s])).entries()];
+  const have = wanted.filter(([k]) => mine.has(k)).map(([, name]) => name);
+  const missing = wanted.filter(([k]) => !mine.has(k)).map(([, name]) => name);
+
+  const levelOk = job.experienceLevel === 'Any' || LEVELS.indexOf(person.experienceLevel) >= LEVELS.indexOf(job.experienceLevel);
+  const place = person.preferredLocation.trim().toLowerCase();
+  const placeOk = isRemote(job.location) || (place !== '' && job.location.toLowerCase().includes(place));
+
+  const skills = wanted.length ? (have.length / wanted.length) * WEIGHTS.skills : 0;
+  const score = Math.round(skills + (levelOk ? WEIGHTS.level : 0) + (placeOk ? WEIGHTS.place : 0));
+  return { job, score, have, missing, levelOk, placeOk, top: score >= TOP_MATCH };
 }
 
-function locationCompatible(preferred: string, location: string): boolean {
-  const job = normalize(location);
-  if (/\b(remote|worldwide|anywhere)\b/.test(job)) return true;
-  return preferred.trim() !== '' && job.includes(normalize(preferred));
-}
-
-export function matchJobs(user: IUserPublic, jobs: IJobPlain[]): IJobWithScore[] {
-  const userSkills = new Set(user.skills.map(normalize));
-
-  return jobs
-    .map((job) => {
-      const required = [...new Map(job.requiredSkills.map((s) => [normalize(s), s])).entries()];
-      const matchedSkills = required.filter(([key]) => userSkills.has(key)).map(([, label]) => label);
-
-      // Share of the job's required skills that the user has.
-      let score = required.length ? (matchedSkills.length / required.length) * WEIGHTS.skills : 0;
-      if (experienceCompatible(user.experienceLevel, job.experienceLevel)) score += WEIGHTS.experience;
-      if (locationCompatible(user.preferredLocation, job.location)) score += WEIGHTS.location;
-
-      const matchScore = Math.round(score);
-      return { job, matchScore, matchedSkills, isHighMatch: matchScore >= MATCH_THRESHOLD };
-    })
-    .sort((a, b) => b.matchScore - a.matchScore);
-}
+export const matchJobs = (person: Wishes, jobs: Job[]): Match[] => jobs.map((job) => matchJob(person, job)).sort((a, b) => b.score - a.score);

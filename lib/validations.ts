@@ -1,54 +1,44 @@
 import { z } from 'zod';
+import { LEVELS, STAGES } from '@/types';
+
+const text = (max: number) => z.string().trim().max(max, `At most ${max} characters`);
+const skills = z.array(text(40).min(1)).max(60);
+/** Only web links: a "javascript:" link would run code when someone clicks it. */
+const link = z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Start the link with https://' })]);
 
 export const registerSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  password: z.string().min(8),
-  skills: z.array(z.string()).default([]),
-  experienceLevel: z.enum(['Junior', 'Mid', 'Senior']).default('Junior'),
-  preferredLocation: z.string().default(''),
+  name: text(80).min(2, 'Enter your name'),
+  email: z.email('Enter a valid e-mail'),
+  password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters'),
 });
+export const loginSchema = z.object({ email: z.email('Enter a valid e-mail'), password: z.string().min(1, 'Enter your password') });
 
-export const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
-});
-
-export const jobSchema = z.object({
-  title: z.string().min(2),
-  company: z.string().min(1),
-  description: z.string().min(10),
-  requiredSkills: z.array(z.string()).default([]),
-  location: z.string().min(1),
-  salary: z.object({
-    min: z.number(),
-    max: z.number(),
-    currency: z.string().default('USD'),
-  }),
-  experienceLevel: z.enum(['Junior', 'Mid', 'Senior', 'Any']).default('Any'),
-  isActive: z.boolean().default(true),
-});
-
-// Zod fills in defaults even on a partial schema, so a PATCH with only a title would reset the
-// skills and re-open the job. Updates use the same fields without their defaults.
-export const jobUpdateSchema = z
-  .object({
-    ...jobSchema.shape,
-    requiredSkills: z.array(z.string()),
-    salary: z.object({ min: z.number(), max: z.number(), currency: z.string().default('USD') }),
-    experienceLevel: z.enum(['Junior', 'Mid', 'Senior', 'Any']),
-    isActive: z.boolean(),
-  })
+export const profileSchema = z
+  .object({ name: text(80).min(2), skills, experienceLevel: z.enum(LEVELS), preferredLocation: text(80), resume: text(20_000) })
   .partial();
 
-export const profileSchema = z.object({
-  name: z.string().min(2).optional(),
-  skills: z.array(z.string()).optional(),
-  experienceLevel: z.enum(['Junior', 'Mid', 'Senior']).optional(),
-  preferredLocation: z.string().optional(),
-});
+const salary = z
+  .object({ min: z.number().min(0), max: z.number().min(0), currency: z.enum(['EUR', 'USD', 'GBP', 'TND']) })
+  .refine((s) => s.max === 0 || s.max >= s.min, 'The highest salary is below the lowest');
 
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
+const jobFields = {
+  title: text(120).min(2, 'Enter a title'),
+  company: text(120).min(1, 'Enter a company'),
+  description: text(10_000).min(10, 'Describe the job'),
+  requiredSkills: skills,
+  location: text(120).min(1, 'Enter a place'),
+  salary,
+  experienceLevel: z.enum([...LEVELS, 'Any']),
+  isActive: z.boolean(),
+  url: link,
+};
+export const jobSchema = z.object({ ...jobFields, url: link.default('') });
+export const jobUpdateSchema = z.object(jobFields).partial(); // no defaults: they would overwrite saved values
 export type JobInput = z.infer<typeof jobSchema>;
-export type ProfileInput = z.infer<typeof profileSchema>;
+
+/** A job from the ads (jobId), or one found elsewhere (title). */
+export const applicationSchema = z.union([
+  z.object({ jobId: z.string().regex(/^[0-9a-f]{24}$/), stage: z.enum(STAGES).default('saved') }),
+  z.object({ title: text(120).min(2, 'Enter a title'), company: text(120).default(''), url: link.default(''), stage: z.enum(STAGES).default('saved') }),
+]);
+export const applicationUpdateSchema = z.object({ stage: z.enum(STAGES), note: text(2000), letter: text(6000) }).partial();

@@ -1,46 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { matchJobs, WEIGHTS } from '@/lib/matcher';
-import { MATCH_THRESHOLD } from '@/utils/constants';
-import type { IJobPlain } from '@/types/job';
-import type { IUserPublic } from '@/types/user';
+import { matchJob, matchJobs, TOP_MATCH, WEIGHTS } from '@/lib/matcher';
+import { filterMatches, resumeLines, sortByMeaning } from '@/lib/search';
+import type { Job } from '@/types';
 
-const user = { skills: ['React', 'TypeScript', 'Node.js'], experienceLevel: 'Mid', preferredLocation: 'Paris' } as IUserPublic;
-const job = (over: Partial<IJobPlain>) => ({ title: 'Dev', requiredSkills: ['react', 'typescript'], location: 'Paris', experienceLevel: 'Mid', ...over }) as IJobPlain;
-const score = (over: Partial<IJobPlain>) => matchJobs(user, [job(over)])[0];
+const person = { skills: ['React', 'TypeScript', 'Node.js'], experienceLevel: 'Mid' as const, preferredLocation: 'Paris' };
+const job = (over: Partial<Job>) => ({ _id: '1', title: 'Dev', company: 'Acme', requiredSkills: ['react', 'typescript'], location: 'Paris', experienceLevel: 'Mid', ...over }) as Job;
+const match = (over: Partial<Job>) => matchJob(person, job(over));
 
-describe('matchJobs', () => {
-  it('gives a perfect job 100, above the alert threshold', () => {
-    // Regression: the old maximum was 65 with a threshold of 70, so no alert was ever sent.
-    expect(score({})).toMatchObject({ matchScore: 100, isHighMatch: true, matchedSkills: ['react', 'typescript'] });
-    expect(WEIGHTS.skills + WEIGHTS.experience + WEIGHTS.location).toBe(100);
-    expect(MATCH_THRESHOLD).toBeLessThan(100);
+describe('matchJob', () => {
+  it('gives a perfect job 100, above the top limit', () => {
+    expect(match({})).toMatchObject({ score: 100, top: true, have: ['react', 'typescript'], missing: [] });
+    expect(WEIGHTS.skills + WEIGHTS.level + WEIGHTS.place).toBe(100);
+    expect(TOP_MATCH).toBeLessThan(100);
   });
-
-  it('scores the share of required skills', () => {
-    expect(score({ requiredSkills: ['React', 'Go', 'Rust', 'Java'] }).matchScore).toBe(48); // 70/4 + 15 + 15
+  it('scores the share of skills and names the missing ones', () => {
+    expect(match({ requiredSkills: ['React', 'Go', 'Rust', 'Java'] })).toMatchObject({ score: 48, missing: ['Go', 'Rust', 'Java'] }); // 70/4 + 15 + 15
   });
-
-  it('counts a skill listed twice once', () => {
-    expect(score({ requiredSkills: ['React', 'react'] }).matchedSkills).toHaveLength(1);
-  });
-
+  it('knows other spellings and counts a skill once', () => expect(match({ requiredSkills: ['ReactJS', 'react.js', 'NodeJS'] }).have).toHaveLength(2));
   it('does not reward a job that is too senior', () => {
-    expect(score({ experienceLevel: 'Senior' }).matchScore).toBe(85);
-    expect(score({ experienceLevel: 'Junior' }).matchScore).toBe(100);
+    expect(match({ experienceLevel: 'Senior' })).toMatchObject({ score: 85, levelOk: false });
+    expect(match({ experienceLevel: 'Junior' }).score).toBe(100);
   });
-
   it('accepts remote jobs and "Paris, France"', () => {
-    expect(score({ location: 'Worldwide' }).matchScore).toBe(100);
-    expect(score({ location: 'Paris, France' }).matchScore).toBe(100);
-    expect(score({ location: 'Berlin' }).matchScore).toBe(85);
+    expect(match({ location: 'Worldwide' }).placeOk).toBe(true);
+    expect(match({ location: 'Paris, France' }).placeOk).toBe(true);
+    expect(match({ location: 'Berlin' }).score).toBe(85);
   });
+  it('never calls a job without listed skills a top match', () => expect(match({ requiredSkills: [] }).top).toBe(false));
+  it('puts the best job first', () => expect(matchJobs(person, [job({ title: 'C', requiredSkills: ['Go'] }), job({ title: 'A' })]).map((m) => m.job.title)).toEqual(['A', 'C']));
+});
 
-  it('never calls a job without listed skills a high match', () => {
-    expect(score({ requiredSkills: [] }).isHighMatch).toBe(false);
-  });
-
-  it('puts the best job first', () => {
-    const jobs = [job({ title: 'C', requiredSkills: ['Go'] }), job({ title: 'A' })];
-    expect(matchJobs(user, jobs).map((m) => m.job.title)).toEqual(['A', 'C']);
-  });
+describe('search', () => {
+  const list = matchJobs(person, [job({ title: 'Front-end', location: 'Lyon' }), job({ title: 'C++ developer', requiredSkills: ['C++'] })]);
+  it('takes the text literally', () => expect(filterMatches(list, { text: 'c++', place: '', level: '' }).map((m) => m.job.title)).toEqual(['C++ developer']));
+  it('filters by place', () => expect(filterMatches(list, { text: '', place: 'lyon', level: '' })).toHaveLength(1));
+  it('sorts by the closest vector', () => expect(sortByMeaning(list, [[1, 0], [0, 1]], [[0, 1]])[0]).toBe(list[1]));
+  it('keeps the lines that say something', () => expect(resumeLines('Skills\nBuilt a site for museums')).toEqual(['Built a site for museums']));
 });

@@ -1,0 +1,21 @@
+import mongoose, { Schema, type Model } from 'mongoose';
+import { STAGES, type Application as ApplicationData } from '@/types';
+
+/** One card on a person's tracker. The title is copied, so the card survives if the job is deleted. */
+const ApplicationSchema = new Schema(
+  {
+    userId: { type: String, required: true, index: true },
+    jobId: { type: String, default: null },
+    title: { type: String, required: true },
+    company: { type: String, default: '' },
+    url: { type: String, default: '' },
+    stage: { type: String, enum: STAGES, default: 'saved' },
+    note: { type: String, default: '' },
+    letter: { type: String, default: '' },
+  },
+  { timestamps: true }
+);
+
+type Stored = ApplicationData & { userId: string };
+const Application = (mongoose.models.Application as Model<Stored>) || mongoose.model<Stored>('Application', ApplicationSchema as never);
+export default Application;

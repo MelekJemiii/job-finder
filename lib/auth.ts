@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
 
 function jwtSecret(): string {
   const secret = process.env.JWT_SECRET;
@@ -42,4 +43,17 @@ export async function getAuthUser(): Promise<JWTPayload | null> {
   const token = cookieStore.get('auth_token')?.value;
   if (!token) return null;
   return verifyToken(token);
+}
+
+/** Signs the person in with a cookie that scripts on the page cannot read. */
+export function startSession(user: { _id: unknown; email: string; role: 'user' | 'admin' }): NextResponse {
+  const response = NextResponse.json({ role: user.role });
+  response.cookies.set('auth_token', signToken({ userId: String(user._id), email: user.email, role: user.role }), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 60 * 60 * 24 * 7,
+    path: '/',
+  });
+  return response;
 }

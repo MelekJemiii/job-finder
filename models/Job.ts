@@ -1,21 +1,7 @@
-import mongoose, { Schema, Document, Model } from 'mongoose';
+import mongoose, { Schema, type Model } from 'mongoose';
+import type { Job as JobData } from '@/types';
 
-export interface IJob extends Document {
-  _id: mongoose.Types.ObjectId;
-  title: string;
-  company: string;
-  description: string;
-  requiredSkills: string[];
-  location: string;
-  salary: { min: number; max: number; currency: string };
-  experienceLevel: 'Junior' | 'Mid' | 'Senior' | 'Any';
-  isActive: boolean;
-  postedBy: mongoose.Types.ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const JobSchema = new Schema<IJob>(
+const JobSchema = new Schema(
   {
     title: { type: String, required: true },
     company: { type: String, required: true },
@@ -25,15 +11,16 @@ const JobSchema = new Schema<IJob>(
     salary: {
       min: { type: Number, default: 0 },
       max: { type: Number, default: 0 },
-      currency: { type: String, default: 'USD' },
+      currency: { type: String, default: 'EUR' },
     },
     experienceLevel: { type: String, enum: ['Junior', 'Mid', 'Senior', 'Any'], default: 'Any' },
     isActive: { type: Boolean, default: true },
+    url: { type: String, default: '' },
     postedBy: { type: Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true }
 );
 
-const Job: Model<IJob> = mongoose.models.Job || mongoose.model<IJob>('Job', JobSchema);
-
+type Stored = JobData & { postedBy?: string };
+const Job = (mongoose.models.Job as Model<Stored>) || mongoose.model<Stored>('Job', JobSchema as never);
 export default Job;
