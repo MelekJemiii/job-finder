@@ -11,11 +11,12 @@ export interface RemotiveJob {
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", '#x27': "'", rsquo: '’', ndash: '–', mdash: '—' };
 
+/** `[^<>]` and not `[^>]`: a page with a million "<" must not keep the server busy. */
 export function htmlToText(html: string): string {
   return html
-    .replace(/<li[^>]*>/gi, '\n- ')
-    .replace(/<(?:br|\/p|\/div|\/h\d|\/ul|\/ol)[^>]*>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
+    .replace(/<li[^<>]*>/gi, '\n- ')
+    .replace(/<(?:br|\/p|\/div|\/h\d|\/ul|\/ol)[^<>]*>/gi, '\n')
+    .replace(/<[^<>]*>/g, '')
     .replace(/&([a-z]+|#\w+);/gi, (all, name: string) => ENTITIES[name.toLowerCase()] ?? all)
     .replace(/[ \t]+/g, ' ')
     .replace(/\s*\n\s*/g, '\n')

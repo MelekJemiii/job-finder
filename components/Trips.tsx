@@ -94,13 +94,11 @@ export default function Trips({ cards, person, ai, open, now }: { cards: Applica
         {STAGES.map((s) => <button key={s} className="chip tag" aria-pressed={show === s} onClick={() => setShow(s)}>{STAGE_NAMES[s]} {count(s)}</button>)}
       </div>
       {journey.sent > 0 && (
-        <dl className="facts journey">
-          <div><dt>Sent</dt><dd>{journey.sent}</dd></div>
-          <div><dt>This week</dt><dd>{journey.week}</dd></div>
-          <div><dt>Answers</dt><dd>{journey.answered}{journey.rate !== null && <small> ({journey.rate}%)</small>}</dd></div>
-          <div><dt>Interviews</dt><dd>{journey.interviews}</dd></div>
-          <div><dt>Offers</dt><dd>{journey.offers}</dd></div>
-        </dl>
+        <ol className="line" aria-label="Your applications so far">
+          {([['Sent', journey.sent, journey.week ? `${journey.week} this week` : 'None this week'], ['Answered', journey.answered, journey.rate !== null ? `${journey.rate}% of them` : ''], ['Interviews', journey.interviews, ''], ['Offers', journey.offers, '']] as const).map(([name, count, note]) => (
+            <li key={name} data-reached={count > 0}><b>{count}</b><strong>{name}</strong>{note && <span>{note}</span>}</li>
+          ))}
+        </ol>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {!shown.length && <p>{cards.length ? 'Nothing at this step.' : <>No trips yet. Save a job from <Link href="/jobs">the board</Link>, or paste the link of one you found elsewhere.</>}</p>}

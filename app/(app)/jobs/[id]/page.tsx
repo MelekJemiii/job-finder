@@ -6,6 +6,7 @@ import { applicationsOf, currentProfile, findJob, openJobs } from '@/lib/data';
 import { sourceOf } from '@/lib/feeds';
 import { formatDate, formatSalary } from '@/lib/format';
 import { matchJob, tripWord } from '@/lib/matcher';
+import { otherSkills } from '@/lib/tagger';
 import { comparePay } from '@/lib/salary';
 import { MODES, minutes, showTrip, type Mode } from '@/lib/travel';
 
@@ -21,6 +22,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const pay = comparePay(job, jobs);
   const total = match.have.length + match.near.length + match.missing.length;
   const skillPoints = total ? Math.round(((match.have.length + match.near.length / 2) / total) * 70) : 0;
+
+  const listed = new Set(job.requiredSkills.map((s) => s.toLowerCase()));
+  const mine = `${person.skills.join('\n')}\n${person.resume}`.toLowerCase();
+  const others = otherSkills(job.description).filter((s) => !listed.has(s.toLowerCase())).map((name) => ({ name, mine: mine.includes(name.toLowerCase()) }));
 
   return (
     <div className="detail">
@@ -55,6 +60,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <li><span>{match.placeOk ? 'The place suits you' : person.preferredLocation ? `Too far from ${person.preferredLocation}` : 'You have not set a city'}</span><b>{match.placeOk ? 15 : 0} of 15</b></li>
           </ul>
           {total > 0 && <ul className="chips">{match.have.map((s) => <li key={s} className="tag">{s}</li>)}{match.near.map((n) => <li key={n.skill} className="tag" data-kind="near">{n.skill}, close to your {n.by}</li>)}{match.missing.map((s) => <li key={s} className="tag" data-kind="missing">{s}, not in your passport</li>)}</ul>}
+          {others.length > 0 && <><h3>It may also ask for</h3><ul className="chips">{others.map((o) => <li key={o.name} className="tag" data-kind={o.mine ? undefined : 'missing'}>{o.name}{o.mine && ', in your resume'}</li>)}</ul><p className="soft">Read from the text by a small model. It does not change the score.</p></>}
           <p className="soft"><Link href="/passport">Change my passport</Link></p>
         </section>
         {person.point && job.point && !match.remote && (

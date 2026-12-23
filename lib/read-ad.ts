@@ -20,13 +20,27 @@ function findPosting(value: unknown, depth = 0): Json | null {
 }
 
 const meta = (html: string, name: string) => {
-  const tag = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*>`, 'i').exec(html)?.[0];
+  const tag = new RegExp(`<meta[^<>]{1,300}(?:property|name)=["']${name}["'][^<>]*>`, 'i').exec(html)?.[0];
   return htmlToText(/content=(?:"([^"]*)"|'([^']*)')/i.exec(tag ?? '')?.slice(1).find((v) => v !== undefined) ?? '');
 };
 
+/** What stands in the data scripts of a page. Reads the page once from start to end, whatever is written in it. */
+function dataBlocks(html: string): string[] {
+  const blocks: string[] = [];
+  const open = /<script[^<>]{1,300}?ld\+json["'][^<>]*>/gi;
+  while (blocks.length < 20) {
+    const tag = open.exec(html);
+    const end = tag ? html.indexOf('</script', open.lastIndex) : -1;
+    if (end < 0) break;
+    blocks.push(html.slice(open.lastIndex, end));
+    open.lastIndex = end;
+  }
+  return blocks;
+}
+
 /** Most job sites describe an ad in "JobPosting" data for search engines. The page title is the fallback. */
 export function readAd(html: string): ReadAd | null {
-  for (const [, json] of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+  for (const json of dataBlocks(html)) {
     let posting: Json | null = null;
     try {
       posting = findPosting(JSON.parse(json));
@@ -44,6 +58,6 @@ export function readAd(html: string): ReadAd | null {
       description: string(posting.description).slice(0, 10_000),
     };
   }
-  const title = meta(html, 'og:title') || htmlToText(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '');
+  const title = meta(html, 'og:title') || htmlToText(/<title[^<>]*>([^<]{0,400})/i.exec(html)?.[1] ?? '');
   return title ? { title: title.slice(0, 120), company: meta(html, 'og:site_name').slice(0, 120), location: '', description: meta(html, 'og:description').slice(0, 10_000) } : null;
 }

@@ -52,13 +52,16 @@ The app knows 279 skills in 12 fields, in English and French, from React to fork
 
 The skills in those ads were marked by an AI, not by people, so read this as a comparison and not as an exact mark. Soft skills, such as teamwork, are left out on purpose. Repeat it with `npm run evaluate -- ads.jsonl`; the script says where the ads come from.
 
+A list only finds what is on it. A small model (84 KB, `lib/tagger.ts`) also recognises tools that are not, from the way they are written and the words around them. On 1,174 skills that people marked in other ads ([SkillSpan](https://huggingface.co/datasets/jjzha/skillspan), CC BY 4.0), the list alone finds 34%, and both together 50%. About a third of what they name is not a skill, so the finds of the model are shown apart. `npm run evaluate:tagger -- test.json` repeats this test, and `scripts/train-tagger.py` the training.
+
 ## Security
 
-- Resumes, letters and notes are encrypted (AES-256-GCM).
+- Resumes, letters and notes are encrypted (AES-256-GCM). To change the key, put the old one in `ENCRYPTION_KEY_OLD`.
+- Passwords published in data leaks are refused (haveibeenpwned.com gets 5 characters of a fingerprint, never the password).
 - A content policy with a new code for each page blocks scripts that are not ours. Requests from other sites are refused.
-- Ten wrong passwords lock the sign-in for a while, counted in the database. A new password signs out every other device.
+- Ten wrong passwords lock the sign-in for a while, counted in the database. A stranger who guesses cannot lock you out of a browser you have used before. A new password signs out every other device.
 - An admin who loses the role loses it at once.
-- Links to ads are never opened inside your network.
+- Links to ads are never opened inside your network, and a hostile page cannot keep the server busy.
 
 ## How it is built
 

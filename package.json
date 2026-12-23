@@ -13,6 +13,7 @@
     "predev": "node scripts/copy-ort.mjs",
     "prebuild": "node scripts/copy-ort.mjs",
     "evaluate": "node --experimental-strip-types scripts/evaluate-skills.mjs",
+    "evaluate:tagger": "node --experimental-strip-types scripts/evaluate-tagger.mjs",
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {

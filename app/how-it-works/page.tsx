@@ -22,6 +22,7 @@ export default function Page() {
             <div className="split"><h2 className="big">It reads every kind of job</h2><p>The first version only knew software. It now knows {SKILL_COUNT} skills in 12 fields, from accounting to cooking, in English and French.</p></div>
             <SkillBars />
             <p className="soft" style={{ marginTop: 26, maxWidth: '72ch' }}>Measured on 584 real ads for computing, sales, finance and human resources that we did not look at while writing the list. The skills in them were marked by an AI, not by people, so read this as a comparison and not as an exact mark. Soft skills, such as teamwork, are left out on purpose.</p>
+            <p className="soft" style={{ marginTop: 14, maxWidth: '72ch' }}>For the last line, people marked 1,174 skills in other ads (SkillSpan, CC BY 4.0). There, a small model that we trained on 7,974 lines of job ads helps the list: it recognises a tool from the way it is written and the words around it. About a third of what the two name together is not a skill, so its finds are shown apart and never change the score.</p>
           </div>
         </section>
         <section className="wrap sec">

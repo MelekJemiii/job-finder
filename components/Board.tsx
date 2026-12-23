@@ -15,12 +15,12 @@ export default function Board({ matches, tools, actions, note }: { matches: Matc
     <div className="board">
       {tools && <div className="board-tools">{tools}</div>}
       <div className="cols cols-head" aria-hidden="true"><span>Fit</span><span>Job</span><span>Company</span><span>Place</span><span>Salary</span><span>Status</span></div>
-      {matches.map((m) => {
+      {matches.map((m, row) => {
         const { job } = m;
         const on = open === job._id;
         const total = m.have.length + m.near.length + m.missing.length;
         return (
-          <div key={job._id} style={{ display: 'grid', gap: 4 }}>
+          <div key={job._id} style={{ display: 'grid', gap: 4, '--row': row } as React.CSSProperties}>
             <button className="cols flight" aria-expanded={on} onClick={() => setOpen(on ? '' : job._id)}>
               <Flap key={m.score} score={m.score} go={m.top} />
               <span>{job.title}</span>

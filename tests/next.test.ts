@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readAd } from '../lib/read-ad';
+import { htmlToText } from '../lib/remotive';
+import { otherSkills } from '../lib/tagger';
 import { seal, unseal } from '@/lib/crypt';
 import { fromArbeitnow, sourceOf } from '@/lib/feeds';
 import { contentPolicy, fromElsewhere } from '@/lib/headers';
@@ -46,4 +49,21 @@ describe('protection', () => {
   it('refuses requests from other sites', () => expect(fromElsewhere(new Request('https://a.test/api/x', { method: 'POST', headers: { 'sec-fetch-site': 'cross-site' } }))).toBe(true));
   it('refuses the first passwords that attackers try', () => expect(weakness('motdepasse')).toBeTruthy());
   it('only opens the addresses that the site needs', () => expect(contentPolicy('n')).toContain("connect-src 'self' blob: https://huggingface.co https://*.hf.co;"));
+});
+
+describe('hostile pages', () => {
+  it.each(['<', '<script', '<script type="application/ld+json">', '<meta ', '<li'])('a page full of %j does not keep the server busy', (bit) => {
+    const started = performance.now();
+    readAd(bit.repeat(1_000_000 / bit.length));
+    htmlToText(bit.repeat(1_000_000 / bit.length));
+    expect(performance.now() - started).toBeLessThan(3000);
+  });
+});
+
+describe('names that are not in the list', () => {
+  it('finds tools from the way they are written', () => {
+    expect(otherSkills('Experience with Keycloak, RabbitMQ and React is a plus.')).toEqual(['Keycloak', 'RabbitMQ']);
+    expect(otherSkills('We offer a friendly office in Lyon.')).toEqual([]);
+    expect(otherSkills('')).toEqual([]);
+  });
 });

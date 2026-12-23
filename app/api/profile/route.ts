@@ -7,6 +7,7 @@ import { rateLimit } from '@/lib/rateLimit';
 import { profileSchema } from '@/lib/validations';
 import Application from '@/models/Application';
 import User from '@/models/User';
+import { DEVICE_COOKIE, SESSION_COOKIE } from '@/lib/token';
 
 export const PATCH = (req: NextRequest) =>
   handle(async () => {
@@ -32,6 +33,6 @@ export const DELETE = (req: NextRequest) =>
     await Application.deleteMany({ userId });
     await user.deleteOne();
     const res = NextResponse.json({});
-    res.cookies.delete('auth_token');
+    for (const name of [SESSION_COOKIE, DEVICE_COOKIE]) res.cookies.set(name, '', { path: '/', maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV === 'production' });
     return res;
   });
