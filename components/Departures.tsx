@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { api, messageOf } from '@/lib/client';
+import type { Lesson } from '@/lib/learn';
 import { filterMatches, resumeLines, sortByMeaning, summaryOf } from '@/lib/search';
 import { LEVELS, STAGE_NAMES, type Match, type Profile, type Stage } from '@/types';
 import Board from './Board';
@@ -12,7 +13,7 @@ import Icon from './Icon';
 const JobMap = dynamic(() => import('./JobMap'), { ssr: false });
 const ONLY = { all: 'All jobs', top: 'Boarding now', remote: 'Remote', near: 'Near me' } as const;
 
-export default function Departures({ matches, stages, person, mail }: { matches: Match[]; stages: Record<string, Stage>; person: Profile; mail: boolean }) {
+export default function Departures({ matches, lessons, stages, person, mail }: { matches: Match[]; lessons: Lesson[]; stages: Record<string, Stage>; person: Profile; mail: boolean }) {
   const router = useRouter();
   const [only, setOnly] = useState<keyof typeof ONLY>('all');
   const [filters, setFilters] = useState({ text: '', place: '', level: '' });
@@ -103,6 +104,20 @@ export default function Departures({ matches, stages, person, mail }: { matches:
             </>
           )}
         />
+      )}
+      {view === 'board' && lessons.length > 0 && !ranked && only === 'all' && (
+        <section className="learn">
+          <h2>One skill away</h2>
+          <p className="soft">Each of these would put more jobs on boarding. Learn one, use it once for real, then add it to your passport.</p>
+          <ul>
+            {lessons.map((l) => (
+              <li key={l.skill} className="box">
+                <strong className="cond">{l.skill}</strong>
+                <span>{l.opens === 1 ? '1 more job' : `${l.opens} more jobs`}, asked for in {l.asked}{l.like && `. Close to your ${l.like}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {view === 'board' && !shown.length && <p style={{ marginTop: 18 }}>{matches.length ? 'No job matches these filters. Remove one to see more.' : 'There are no jobs yet. An admin can add some or import them from Remotive.'}</p>}
       {view === 'board' && shown.length > 0 && <p className="soft" style={{ marginTop: 14 }}>{shown.length} of {matches.length} jobs. Fit counts your skills for 70 points, and your level and the trip for 15 each.</p>}

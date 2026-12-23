@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { z } from 'zod';
-import { getAuthUser, type JWTPayload } from './auth';
+import { getAuthUser, type Session } from './auth';
 import { connectDB } from './mongodb';
 
 /** Thrown anywhere in a route to answer with an error that the person can read. */
@@ -28,7 +28,7 @@ export async function handle(work: () => Promise<Answer>): Promise<NextResponse>
   }
 }
 
-export async function requireUser(role?: 'admin'): Promise<JWTPayload> {
+export async function requireUser(role?: 'admin'): Promise<Session> {
   const user = await getAuthUser();
   if (!user) throw new HttpError(401, 'Sign in first.');
   if (role && user.role !== role) throw new HttpError(403, 'Only an admin can do this.');

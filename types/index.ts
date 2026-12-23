@@ -68,6 +68,7 @@ export interface Match {
   job: Job;
   score: number;
   have: string[];
+  near: { skill: string; by: string }[];
   missing: string[];
   levelOk: boolean;
   placeOk: boolean;

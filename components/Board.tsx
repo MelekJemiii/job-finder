@@ -18,7 +18,7 @@ export default function Board({ matches, tools, actions, note }: { matches: Matc
       {matches.map((m) => {
         const { job } = m;
         const on = open === job._id;
-        const total = m.have.length + m.missing.length;
+        const total = m.have.length + m.near.length + m.missing.length;
         return (
           <div key={job._id} style={{ display: 'grid', gap: 4 }}>
             <button className="cols flight" aria-expanded={on} onClick={() => setOpen(on ? '' : job._id)}>

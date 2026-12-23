@@ -22,12 +22,13 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+export const levelOf = (title: string) => (/\b(senior|sr|lead|staff|principal|head of)\b/i.test(title) ? 'Senior' : /\b(junior|jr|intern|internship|graduate|working student|werkstudent|praktikum|trainee|stage)\b/i.test(title) ? 'Junior' : 'Any');
+
 /** Remotive's terms ask for a link back to the offer, so `url` is always kept. */
 export function toJob(item: RemotiveJob) {
   const description = htmlToText(item.description).slice(0, 6000);
   const tags = item.tags ?? [];
   const found = findSkills(`${item.title}\n${tags.join('\n')}\n${description}`);
-  const level = /\b(senior|sr|lead|staff|principal)\b/i.test(item.title) ? 'Senior' : /\b(junior|jr|intern|graduate)\b/i.test(item.title) ? 'Junior' : 'Any';
   const place = item.candidate_required_location;
   return {
     title: item.title,
@@ -36,7 +37,7 @@ export function toJob(item: RemotiveJob) {
     requiredSkills: (found.length >= 2 ? found : [...found, ...tags]).slice(0, 10),
     location: place ? `Remote, ${place}` : 'Remote',
     salary: { min: 0, max: 0, currency: 'USD' },
-    experienceLevel: level,
+    experienceLevel: levelOf(item.title),
     isActive: true,
     url: /^https?:\/\//.test(item.url) ? item.url : '',
   };

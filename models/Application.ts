@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Model } from 'mongoose';
+import { seal, unseal } from '@/lib/crypt';
 import { STAGES, type Application as ApplicationData } from '@/types';
 
 /** One card on a person's tracker. The title is copied, so the card survives if the job is deleted. */
@@ -10,8 +11,9 @@ const ApplicationSchema = new Schema(
     company: { type: String, default: '' },
     url: { type: String, default: '' },
     stage: { type: String, enum: STAGES, default: 'saved' },
-    note: { type: String, default: '' },
-    letter: { type: String, default: '' },
+    // Private texts are encrypted in the database.
+    note: { type: String, default: '', set: seal, get: unseal },
+    letter: { type: String, default: '', set: seal, get: unseal },
     description: { type: String, default: '' },
     requiredSkills: { type: [String], default: [] },
     location: { type: String, default: '' },

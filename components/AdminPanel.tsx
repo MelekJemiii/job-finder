@@ -35,7 +35,7 @@ export default function AdminPanel({ jobs }: { jobs: Job[] }) {
       <div className="page-head">
         <h1>Manage ads</h1>
         <div className="row">
-          <button className="btn" onClick={() => run('Importing…', async () => `${(await api<{ count: number }>('import', 'POST')).count} ads imported from Remotive.`)}>Import from Remotive</button>
+          {(['remotive', 'arbeitnow'] as const).map((feed) => <button key={feed} className="btn" onClick={() => run('Importing, this can take a minute…', async () => `${(await api<{ count: number }>('import', 'POST', { feed })).count} ads imported from ${feed[0].toUpperCase() + feed.slice(1)}.`)}>{feed === 'remotive' ? 'Remote jobs from Remotive' : 'Jobs in Europe from Arbeitnow'}</button>)}
           <button className="btn btn-main" onClick={() => open('new')}>Add an ad</button>
         </div>
       </div>

@@ -30,6 +30,7 @@ export const PATCH = (req: NextRequest, context: Context) =>
 
 export const DELETE = (_req: NextRequest, context: Context) =>
   handle(async () => {
-    await Application.deleteOne(await mine(context));
+    const gone = await Application.deleteOne(await mine(context));
+    if (!gone.deletedCount) throw new HttpError(404, 'This card no longer exists.');
     return {};
   });

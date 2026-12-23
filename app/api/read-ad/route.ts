@@ -13,7 +13,7 @@ export const POST = (req: NextRequest) =>
   handle(async () => {
     const { userId } = await requireUser();
     const { url } = await readBody(req, schema);
-    if (!rateLimit(`read-ad:${userId}`, 30, 60 * 60_000).allowed) throw new HttpError(429, 'You have reached the limit for this hour.');
+    if (!(await rateLimit(`read-ad:${userId}`, 30, 60 * 60_000)).allowed) throw new HttpError(429, 'You have reached the limit for this hour.');
     const html = await fetchPage(url).catch(() => null);
     const ad = html && readAd(html);
     if (!ad) throw new HttpError(422, 'This site does not let us read the ad. Fill in the title and paste the text yourself.');

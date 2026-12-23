@@ -4,6 +4,7 @@ import HomeBoard from '@/components/HomeBoard';
 import HomeMap from '@/components/HomeMap';
 import Icon from '@/components/Icon';
 import SiteHeader from '@/components/SiteHeader';
+import { SKILL_COUNT } from '@/lib/skills';
 
 const GATES = ['Tell me about the booking platform you built.', 'How did you find out what made the page slow?', 'You have not worked with museums. What would you ask them first?', 'Tell me about a time a project went wrong.'];
 
@@ -61,6 +62,18 @@ export default function HomePage() {
           </ol>
         </section>
 
+        <section className="yellow">
+          <div className="wrap sec">
+            <div className="split"><h2 className="big">One skill away</h2><p>The board also tells you what to learn next: the one skill that would put the most jobs on boarding.</p></div>
+            <div className="learn" style={{ marginTop: 0 }}>
+              <ul>
+                {[['Docker', '3 more jobs. Close to your Kubernetes'], ['Power BI', '2 more jobs. Close to your Excel'], ['Accounting', '2 more jobs, asked for in 6']].map(([skill, note]) => <li key={skill} className="box"><strong className="cond">{skill}</strong><span>{note}</span></li>)}
+              </ul>
+              <p>An example. It works for any trade: the app knows {SKILL_COUNT} skills, from React to forklift driving. <Link href="/how-it-works">See how well it reads</Link></p>
+            </div>
+          </div>
+        </section>
+
         <section id="passport" className="deep">
           <div className="wrap sec half even">
             <div className="passport">
@@ -82,7 +95,7 @@ export default function HomePage() {
 
         <section className="wrap end">
           <div className="split"><h2>Now boarding</h2><Link className="btn btn-main" href="/register" style={{ minHeight: 72, padding: '0 36px', fontSize: '1.375rem' }}>Check in with my resume</Link></div>
-          <footer><strong className="push" style={{ marginLeft: 0, marginRight: 'auto' }}>Job Finder</strong><Link href="/privacy">Privacy</Link><Link href="/login">Sign in</Link></footer>
+          <footer><strong className="push" style={{ marginLeft: 0, marginRight: 'auto' }}>Job Finder</strong><Link href="/how-it-works">How it works</Link><Link href="/privacy">Privacy</Link><Link href="/login">Sign in</Link></footer>
         </section>
       </main>
     </>

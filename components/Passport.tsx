@@ -97,6 +97,14 @@ export default function Passport({ person, trips }: { person: Profile; trips: Ap
         <h2>It is yours</h2>
         <div className="row"><button className="btn" onClick={() => download('my-job-finder-data.json', JSON.stringify({ passport: person, trips }, null, 2), 'application/json')}><Icon name="save" /> Download everything</button></div>
         <details>
+          <summary style={{ cursor: 'pointer', minHeight: 44, display: 'list-item' }}>Change my password</summary>
+          <form className="row" style={{ marginTop: 10, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; run('Changing it…', async () => { await api('auth/password', 'POST', Object.fromEntries(new FormData(form))); form.reset(); return 'Password changed. Your other devices are signed out.'; }); }}>
+            <label className="field" style={{ flex: '0 1 280px' }}>Current password<input className="input" name="current" type="password" autoComplete="current-password" required /></label>
+            <label className="field" style={{ flex: '0 1 280px' }}>New password<input className="input" name="next" type="password" autoComplete="new-password" minLength={8} required /></label>
+            <button className="btn" style={{ minHeight: 50 }} disabled={!!busy}>Change it</button>
+          </form>
+        </details>
+        <details>
           <summary style={{ cursor: 'pointer', minHeight: 44, display: 'list-item' }}>Delete my account</summary>
           <form className="row" onSubmit={remove} style={{ marginTop: 10, alignItems: 'end' }}>
             <label className="field" style={{ flex: '0 1 320px' }}>Your password<input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>

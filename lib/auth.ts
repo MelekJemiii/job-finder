@@ -1,59 +1,31 @@
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import User from '@/models/User';
+import { connectDB } from './mongodb';
+import { signToken, verifyToken } from './token';
 
-function jwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error('JWT_SECRET must be set to at least 32 characters');
-  }
-  return secret;
-}
+const COOKIE = 'auth_token';
+const WEEK = 60 * 60 * 24 * 7;
 
-export interface JWTPayload {
+export interface Session {
   userId: string;
-  email: string;
   role: 'user' | 'admin';
 }
 
-export function signToken(payload: JWTPayload): string {
-  return jwt.sign(payload, jwtSecret(), { expiresIn: '7d' });
-}
-
-export function verifyToken(token: string): JWTPayload | null {
-  const secret = jwtSecret(); // outside the try: a missing secret is a setup error, not a bad token
-  try {
-    return jwt.verify(token, secret, { algorithms: ['HS256'] }) as JWTPayload;
-  } catch {
-    return null;
-  }
-}
-
-export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 12);
-}
-
-export async function comparePassword(plain: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(plain, hash);
-}
-
-export async function getAuthUser(): Promise<JWTPayload | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('auth_token')?.value;
-  if (!token) return null;
-  return verifyToken(token);
+/** The signed-in person. The session and the role come from the account itself, so that closing or changing them works at once. */
+export async function getAuthUser(): Promise<Session | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  const data = token ? verifyToken(token) : null;
+  if (!data) return null;
+  await connectDB();
+  const user = await User.findById(data.userId).select('session role').lean();
+  return user && (user.session ?? 0) === (data.session ?? 0) ? { userId: data.userId, role: user.role } : null;
 }
 
 /** Signs the person in with a cookie that scripts on the page cannot read. */
-export function startSession(user: { _id: unknown; email: string; role: 'user' | 'admin' }): NextResponse {
+export function startSession(user: { _id: unknown; session?: number; role: 'user' | 'admin' }): NextResponse {
   const response = NextResponse.json({ role: user.role });
-  response.cookies.set('auth_token', signToken({ userId: String(user._id), email: user.email, role: user.role }), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7,
-    path: '/',
-  });
+  const token = signToken({ userId: String(user._id), session: user.session ?? 0 }, WEEK);
+  response.cookies.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: WEEK, path: '/' });
   return response;
 }

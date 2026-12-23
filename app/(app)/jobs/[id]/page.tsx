@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import JobActions from '@/components/JobActions';
 import JobMapBox from '@/components/JobMapBox';
 import { applicationsOf, currentProfile, findJob, openJobs } from '@/lib/data';
+import { sourceOf } from '@/lib/feeds';
 import { formatDate, formatSalary } from '@/lib/format';
 import { matchJob, tripWord } from '@/lib/matcher';
 import { comparePay } from '@/lib/salary';
@@ -18,8 +19,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const match = matchJob(person, job);
   const card = cards.find((a) => a.jobId === job._id) ?? null;
   const pay = comparePay(job, jobs);
-  const total = match.have.length + match.missing.length;
-  const skillPoints = total ? Math.round((match.have.length / total) * 70) : 0;
+  const total = match.have.length + match.near.length + match.missing.length;
+  const skillPoints = total ? Math.round(((match.have.length + match.near.length / 2) / total) * 70) : 0;
 
   return (
     <div className="detail">
@@ -35,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {!job.isActive && <p className="error">This job is closed.</p>}
         <JobActions jobId={job._id} url={job.url} card={card && { _id: card._id, stage: card.stage }} />
         <p className="prose">{job.description}</p>
-        {job.url.includes('//remotive.com') && <p className="soft">Source: Remotive</p>}
+        {sourceOf(job.url) && <p className="soft">Source: <a href={job.url} target="_blank" rel="noopener noreferrer">{sourceOf(job.url)}</a></p>}
       </article>
         {pay.length > 0 && (
           <section className="box stack">
@@ -49,11 +50,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <section className="box stack">
           <p className="score" aria-label={`${match.score}% fit`}>{match.score}</p>
           <ul className="reasons">
-            <li><span>{total ? `${match.have.length} of ${total} skills` : 'No skills listed'}</span><b>{skillPoints} of 70</b></li>
+            <li><span>{total ? `${match.have.length} of ${total} skills${match.near.length ? `, ${match.near.length} close` : ''}` : 'No skills listed'}</span><b>{skillPoints} of 70</b></li>
             <li><span>{match.levelOk ? 'Your level is enough' : `It asks for ${job.experienceLevel}, you are ${person.experienceLevel}`}</span><b>{match.levelOk ? 15 : 0} of 15</b></li>
             <li><span>{match.placeOk ? 'The place suits you' : person.preferredLocation ? `Too far from ${person.preferredLocation}` : 'You have not set a city'}</span><b>{match.placeOk ? 15 : 0} of 15</b></li>
           </ul>
-          {total > 0 && <ul className="chips">{match.have.map((s) => <li key={s} className="tag">{s}</li>)}{match.missing.map((s) => <li key={s} className="tag" data-kind="missing">{s}, not in your passport</li>)}</ul>}
+          {total > 0 && <ul className="chips">{match.have.map((s) => <li key={s} className="tag">{s}</li>)}{match.near.map((n) => <li key={n.skill} className="tag" data-kind="near">{n.skill}, close to your {n.by}</li>)}{match.missing.map((s) => <li key={s} className="tag" data-kind="missing">{s}, not in your passport</li>)}</ul>}
           <p className="soft"><Link href="/passport">Change my passport</Link></p>
         </section>
         {person.point && job.point && !match.remote && (

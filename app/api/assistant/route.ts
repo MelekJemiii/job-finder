@@ -21,7 +21,7 @@ export const POST = (req: NextRequest) =>
   handle(async () => {
     const { userId } = await requireUser();
     const input = await readBody(req, schema);
-    if (!rateLimit(`assistant:${userId}`, 60, 60 * 60_000).allowed) throw new HttpError(429, 'You have reached the limit for this hour.');
+    if (!(await rateLimit(`assistant:${userId}`, 60, 60 * 60_000)).allowed) throw new HttpError(429, 'You have reached the limit for this hour.');
     if (input.task === 'resume') return { result: await readResume(input.resume) };
 
     const [person, ad] = await Promise.all([findProfile(userId), findCard(userId, input.card)]);

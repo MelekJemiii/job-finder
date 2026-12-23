@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { interviewIcs } from '@/lib/calendar';
 import { api, messageOf } from '@/lib/client';
+import { journeyOf } from '@/lib/journey';
 import { reminder } from '@/lib/prepare';
 import { leaveAt, trip } from '@/lib/travel';
 import { STAGES, STAGE_NAMES, type Application, type Profile, type Stage } from '@/types';
@@ -77,6 +78,7 @@ export default function Trips({ cards, person, ai, open, now }: { cards: Applica
       setError(messageOf(e));
     }
   };
+  const journey = journeyOf(cards, Date.parse(now));
   const count = (s: Stage) => cards.filter((c) => c.stage === s).length;
   const shown = cards.filter((c) => (show ? c.stage === show : c.stage !== 'rejected'));
   const card = cards.find((c) => c._id === editing);
@@ -91,6 +93,15 @@ export default function Trips({ cards, person, ai, open, now }: { cards: Applica
         <button className="chip tag" aria-pressed={!show} onClick={() => setShow('')}>In progress</button>
         {STAGES.map((s) => <button key={s} className="chip tag" aria-pressed={show === s} onClick={() => setShow(s)}>{STAGE_NAMES[s]} {count(s)}</button>)}
       </div>
+      {journey.sent > 0 && (
+        <dl className="facts journey">
+          <div><dt>Sent</dt><dd>{journey.sent}</dd></div>
+          <div><dt>This week</dt><dd>{journey.week}</dd></div>
+          <div><dt>Answers</dt><dd>{journey.answered}{journey.rate !== null && <small> ({journey.rate}%)</small>}</dd></div>
+          <div><dt>Interviews</dt><dd>{journey.interviews}</dd></div>
+          <div><dt>Offers</dt><dd>{journey.offers}</dd></div>
+        </dl>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {!shown.length && <p>{cards.length ? 'Nothing at this step.' : <>No trips yet. Save a job from <Link href="/jobs">the board</Link>, or paste the link of one you found elsewhere.</>}</p>}
       <div className="passes">

@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyToken } from '@/lib/auth';
+import { contentPolicy, fromElsewhere } from '@/lib/headers';
+import { verifyToken } from '@/lib/token';
 
-/** Sends visitors to the sign-in page. Each page and route checks the session again itself. */
+const PRIVATE = /^\/(jobs|trips|passport|check|admin)(\/|$)/;
+
+/** Runs before every page and route. Each of them also checks the session itself. */
 export function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (pathname.startsWith('/api/')) {
+    return fromElsewhere(req) ? NextResponse.json({ error: 'This request came from another site.' }, { status: 403 }) : NextResponse.next();
+  }
   const token = req.cookies.get('auth_token')?.value;
-  if (token && verifyToken(token)) return NextResponse.next();
-  return NextResponse.redirect(new URL('/login', req.url));
+  if (PRIVATE.test(pathname) && !(token && verifyToken(token))) return NextResponse.redirect(new URL('/login', req.url));
+
+  const policy = contentPolicy(crypto.randomUUID().replaceAll('-', ''));
+  const headers = new Headers(req.headers);
+  headers.set('Content-Security-Policy', policy); // Next.js reads the number from here for its own scripts
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set('Content-Security-Policy', policy);
+  return res;
 }
 
-export const config = { matcher: ['/jobs/:path*', '/trips/:path*', '/passport/:path*', '/check/:path*', '/admin/:path*'] };
+export const config = { matcher: ['/((?!_next/static|_next/image|ort/|.*\\.(?:png|webp|svg|ico)$).*)'] };

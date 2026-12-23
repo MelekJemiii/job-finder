@@ -35,9 +35,9 @@ describe('AI checks', () => {
   it('reads a resume without AI', async () => expect(await readResume('I write Python and use Docker')).toEqual({ skills: ['Python', 'Docker'], experienceLevel: null, preferredLocation: '' }));
   it('drops skills and a city that the resume does not contain', async () => {
     vi.stubEnv('AI_API_KEY', 'test');
-    const content = JSON.stringify({ skills: ['welding', 'Rust', 'juggling'], level: 'Senior', city: 'Rome' });
+    const content = JSON.stringify({ skills: ['falconry', 'Rust', 'juggling'], level: 'Senior', city: 'Rome' });
     vi.stubGlobal('fetch', async () => Response.json({ choices: [{ message: { content } }] }));
-    expect(await readResume('Ten years of welding in Sfax')).toEqual({ skills: ['welding'], experienceLevel: 'Senior', preferredLocation: '' });
+    expect(await readResume('Ten years of falconry in Sfax')).toEqual({ skills: ['falconry'], experienceLevel: 'Senior', preferredLocation: '' });
     vi.unstubAllEnvs();
   });
 });

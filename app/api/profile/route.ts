@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { comparePassword } from '@/lib/auth';
 import { handle, HttpError, readBody, requireUser } from '@/lib/http';
 import { locate } from '@/lib/places';
+import { checkPassword } from '@/lib/passwords';
 import { rateLimit } from '@/lib/rateLimit';
 import { profileSchema } from '@/lib/validations';
 import Application from '@/models/Application';
@@ -25,10 +25,10 @@ export const PATCH = (req: NextRequest) =>
 export const DELETE = (req: NextRequest) =>
   handle(async () => {
     const { userId } = await requireUser();
-    if (!rateLimit(`delete:${userId}`, 5, 15 * 60_000).allowed) throw new HttpError(429, 'Too many attempts. Wait 15 minutes.');
+    if (!(await rateLimit(`delete:${userId}`, 5, 15 * 60_000)).allowed) throw new HttpError(429, 'Too many attempts. Wait 15 minutes.');
     const { password } = await readBody(req, z.object({ password: z.string().min(1, 'Enter your password') }));
     const user = await User.findById(userId);
-    if (!user || !(await comparePassword(password, user.password))) throw new HttpError(403, 'This password is not correct.');
+    if (!user || !(await checkPassword(password, user.password))) throw new HttpError(403, 'This password is not correct.');
     await Application.deleteMany({ userId });
     await user.deleteOne();
     const res = NextResponse.json({});
